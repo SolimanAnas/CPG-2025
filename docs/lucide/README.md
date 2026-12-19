@@ -238,9 +238,9 @@ If any of those reads wrong in context, swap the target icon in the mapping JSON
 
 On the user's device:
 
-1. DevTools → Application → Service Workers → **Unregister**.
-2. DevTools → Application → Storage → **Clear site data**.
-3. Hard reload (Ctrl-Shift-R).
+1. Open the CPG app and use its **Clear Cache** button to refresh its app files.
+2. If you must troubleshoot manually, unregister only the CPG worker and remove only its versioned shell caches (for example, `dcas-cpg-v8.3`). Leave `dcas-cpg-v1` and `quran-pages-*` downloads in place.
+3. Hard reload (Ctrl-Shift-R). Do not clear site data for the whole origin; other GitHub Pages apps share it.
 
 Otherwise the old CSS without `.lucide` will fight the new inline SVGs for a session or two.
 
