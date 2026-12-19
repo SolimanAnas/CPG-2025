@@ -945,13 +945,13 @@
     document.getElementById('qsAbout').addEventListener('click', () => { window.location.href = 'pages/about.html'; });
 
     document.getElementById('qsClearCache').addEventListener('click', async () => {
-        if (!confirm('Clear cache and reload? Your progress will be reset.')) return;
+        if (!confirm('Clear cached CPG app files and reload? Saved downloads and study progress will be kept.')) return;
         if ('caches' in window) {
             const names = await caches.keys();
-            await Promise.all(names.map(n => caches.delete(n)));
+            // Match only disposable shell versions, not dcas-cpg-v1 or Quran downloads.
+            await Promise.all(names.filter(n => /^dcas-cpg-v\d+(?:\.\d+)+$/.test(n)).map(n => caches.delete(n)));
         }
-        localStorage.clear();
-        window.location.reload(true);
+        window.location.reload();
     });
 
     // Logout

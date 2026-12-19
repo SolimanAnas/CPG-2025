@@ -4,7 +4,9 @@
 //  Goal: full offline support with a resilient app shell.
 // ============================================================
 
-const CACHE_VERSION = 'dcas-cpg-v8.3';   // Prometric exam redesign and question bank cleanup
+const CACHE_VERSION = 'dcas-cpg-v8.4';   // Limit cleanup to this app's versioned shell caches.
+// The download UI writes to dcas-cpg-v1 (no dot); it and quran-pages-* are not disposable shells.
+const isShellCache = (name) => /^dcas-cpg-v\d+(?:\.\d+)+$/.test(name);
 const CACHE_TIMEOUT = 5000;              // ms before falling back to cache
 const OFFLINE_URL   = 'offline.html';    // synthetic branded fallback page
 
@@ -148,7 +150,7 @@ self.addEventListener('activate', function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(
-        keys.filter(function (k) { return k !== CACHE_VERSION; })
+        keys.filter(function (k) { return isShellCache(k) && k !== CACHE_VERSION; })
             .map(function (k) { console.log('[SW] Delete old cache', k); return caches.delete(k); })
       );
     }).then(function () {
@@ -337,11 +339,13 @@ self.addEventListener('message', function (event) {
       break;
 
     case 'CLEAR_CACHE':
-      caches.keys().then(function (keys) {
-        return Promise.all(keys.map(function (k) { return caches.delete(k); }));
-      }).then(function () {
-        if (event.source) event.source.postMessage({ type: 'CACHE_CLEARED' });
-      });
+      event.waitUntil(
+        caches.keys().then(function (keys) {
+          return Promise.all(keys.filter(isShellCache).map(function (k) { return caches.delete(k); }));
+        }).then(function () {
+          if (event.source) event.source.postMessage({ type: 'CACHE_CLEARED' });
+        })
+      );
       break;
   }
 });
