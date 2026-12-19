@@ -51,6 +51,9 @@ jobs:
         with:
           node-version: "20"
 
+      - name: Verify service worker cache isolation
+        run: node --test tests/cache-scope.test.cjs
+
       # ESLint is pinned to v8 because the project uses the legacy
       # .eslintrc.json config format (ESLint v9 removed --no-eslintrc).
       - name: Install ESLint & Prettier
